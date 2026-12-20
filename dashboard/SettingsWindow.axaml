@@ -1,0 +1,56 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        x:Class="Phonemic.SettingsWindow"
+        Title="Settings"
+        Width="460" Height="640"
+        CanResize="False"
+        WindowStartupLocation="CenterOwner"
+        Background="{StaticResource BgBrush}"
+        FontFamily="Inter"
+        Icon="avares://Phonemic/Assets/phonemic.ico">
+
+    <Grid Margin="20" RowDefinitions="*,Auto">
+        <StackPanel Spacing="18">
+            <TextBlock Classes="title" Text="Server" />
+
+            <StackPanel Spacing="6">
+                <TextBlock Classes="label" Text="Port" />
+                <TextBox x:Name="PortBox" MaxLength="5" AutomationProperties.Name="Port" />
+            </StackPanel>
+
+            <CheckBox x:Name="HttpsBox" Content="HTTPS (required for phone mic)" />
+            <CheckBox x:Name="AudioBox" Content="Play audio into the virtual mic" />
+            <CheckBox x:Name="SystemAudioBox" Content="Record this PC's sound too (call partner, game)" />
+            <CheckBox x:Name="CameraBox" Content="Expose the phone as a virtual camera" />
+            <CheckBox x:Name="TrayBox" Content="Close button hides to the tray" />
+
+            <StackPanel Spacing="6">
+                <TextBlock Classes="label" Text="Output device" />
+                <ComboBox x:Name="DeviceCombo" AutomationProperties.Name="Output device" />
+            </StackPanel>
+
+            <StackPanel Spacing="6">
+                <TextBlock Classes="label" Text="System audio device" />
+                <ComboBox x:Name="SystemDeviceCombo" AutomationProperties.Name="System audio device" />
+            </StackPanel>
+
+            <TextBlock Classes="muted" TextWrapping="Wrap"
+                       Text="Changes apply the next time the server starts." />
+
+            <TextBlock Classes="title" Text="Recordings" />
+
+            <Grid ColumnDefinitions="*,8,*">
+                <Button Grid.Column="0" Content="Open recordings" Click="OnOpenRecordings"
+                        HorizontalAlignment="Stretch" />
+                <Button Grid.Column="2" Content="Open clips" Click="OnOpenClips"
+                        HorizontalAlignment="Stretch" />
+            </Grid>
+
+            <TextBlock x:Name="PathText" Classes="dim" TextWrapping="Wrap" />
+        </StackPanel>
+
+        <Grid Grid.Row="1" ColumnDefinitions="*,Auto" Margin="0,18,0,0">
+            <Button Grid.Column="1" Classes="primary" Width="120" Content="Done" Click="OnDone" />
+        </Grid>
+    </Grid>
+</Window>

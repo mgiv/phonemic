@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="color-scheme" content="dark light">
+  <meta name="theme-color" content="#0b0f14">
+  <meta name="description" content="Use this phone as a wireless microphone and rear camera for your PC.">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Phonemic">
+  <title>Phonemic</title>
+  <link rel="icon" type="image/png" href="/apple-touch-icon.png?v=2.2.0">
+  <link rel="apple-touch-icon" sizes="152x152" href="/apple-touch-icon-152.png?v=2.2.0">
+  <link rel="apple-touch-icon" sizes="167x167" href="/apple-touch-icon-167.png?v=2.2.0">
+  <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png?v=2.2.0">
+  <link rel="apple-touch-icon-precomposed" href="/apple-touch-icon.png?v=2.2.0">
+  <link rel="manifest" href="/static/manifest.webmanifest">
+  <link rel="stylesheet" href="/static/app.css">
+  <script src="/static/camera.js" defer></script>
+  <script src="/static/app.js" defer></script>
+</head>
+<body>
+  <div class="app">
+    <header class="topbar">
+      <div class="brand">
+        <img src="/static/icon.svg" width="32" height="32" alt="">
+        <span>Phonemic</span>
+      </div>
+      <span class="status" id="statusPill"><span class="dot"></span><span id="statusText">Idle</span></span>
+    </header>
+
+    <main>
+      <section class="card" aria-labelledby="micTitle">
+        <div class="section-head">
+          <div>
+            <h1 id="micTitle">Microphone</h1>
+            <p>Stream this phone's microphone to your PC.</p>
+          </div>
+          <span class="tag" id="micState">Off</span>
+        </div>
+
+        <div class="meter-head"><span>Input level</span><span id="meterDb">−∞ dB</span></div>
+        <div class="meter" id="meter" role="meter" aria-label="Microphone input level" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+          <div id="meterFill"></div>
+        </div>
+
+        <button class="button primary" id="startBtn" type="button">Start microphone</button>
+        <div class="button-row">
+          <button class="button" id="muteBtn" type="button" disabled>Mute</button>
+          <button class="button" id="wakeBtn" type="button" aria-pressed="false">Keep screen on</button>
+        </div>
+      </section>
+
+      <section class="card" aria-labelledby="cameraTitle">
+        <div class="section-head">
+          <div>
+            <h2 id="cameraTitle">Camera</h2>
+            <p>Optional. Uses only the rear camera, never the selfie camera.</p>
+          </div>
+          <span class="tag" id="cameraState">Off</span>
+        </div>
+
+        <div class="camera-preview">
+          <video id="cameraVideo" playsinline muted autoplay hidden></video>
+          <canvas id="cameraCanvas" hidden></canvas>
+          <div class="preview-empty" id="cameraEmpty">Camera is off</div>
+          <span class="live-mark" id="cameraLive" hidden>Live</span>
+        </div>
+
+        <button class="button" id="cameraBtn" type="button">Enable rear camera</button>
+        <div class="camera-settings" id="cameraSettings" hidden>
+          <div class="fields">
+            <label>Output
+              <select id="cameraResolution">
+                <option value="1280x720">1280 × 720</option>
+                <option value="1920x1080">1920 × 1080</option>
+                <option value="960x540">960 × 540</option>
+                <option value="640x360">640 × 360</option>
+              </select>
+            </label>
+            <label>Frame rate
+              <select id="cameraFps">
+                <option value="30">30 fps</option>
+                <option value="24">24 fps</option>
+                <option value="15">15 fps</option>
+              </select>
+            </label>
+            <label>Orientation
+              <select id="cameraOrientation">
+                <option value="landscape">Landscape</option>
+                <option value="portrait">Portrait</option>
+              </select>
+            </label>
+          </div>
+          <label class="range-label" for="cameraQuality">JPEG quality <span id="qualityValue">75</span></label>
+          <input id="cameraQuality" type="range" min="45" max="95" step="5" value="75">
+          <label class="check"><input id="cameraMirror" type="checkbox"> Mirror camera output</label>
+        </div>
+        <p class="error" id="cameraError" role="alert" hidden></p>
+      </section>
+
+      <section class="stats" aria-label="Stream statistics">
+        <div><span>Microphone</span><b id="stateValue">Idle</b></div>
+        <div><span>Camera</span><b id="cameraValue">Off</b></div>
+        <div><span>Sample rate</span><b id="rateValue">—</b></div>
+        <div><span>Sent</span><b id="sentValue">0 KB</b></div>
+      </section>
+
+      <details class="disclosure">
+        <summary>Audio processing</summary>
+        <div class="disclosure-body">
+          <label class="check"><input id="echo" type="checkbox" checked> Echo cancellation</label>
+          <label class="check"><input id="noise" type="checkbox" checked> Noise suppression</label>
+          <label class="check"><input id="gain" type="checkbox" checked> Automatic gain</label>
+          <p>Changes apply the next time you start the microphone.</p>
+        </div>
+      </details>
+
+      <details class="disclosure">
+        <summary>Connection help</summary>
+        <div class="disclosure-body">
+          <ul>
+            <li>Phone and PC must be on the same Wi-Fi.</li>
+            <li>Use the HTTPS address and accept the certificate warning once.</li>
+            <li>Keep this page open. The screen can stay awake while either stream is active.</li>
+            <li>On the PC, choose <b>CABLE Output</b> for the microphone and <b>Phonemic Virtual Camera</b> for video.</li>
+            <li>If the rear camera cannot be verified, Phonemic stops instead of opening the selfie camera.</li>
+          </ul>
+        </div>
+      </details>
+    </main>
+
+    <div class="alert" id="alert" role="alert" hidden>
+      <strong id="alertTitle"></strong>
+      <span id="alertText"></span>
+    </div>
+
+    <footer>Connected to <span id="hostLabel">this PC</span></footer>
+  </div>
+</body>
+</html>

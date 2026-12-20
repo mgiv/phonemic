@@ -1,0 +1,256 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:controls="using:Phonemic.Controls"
+        x:Class="Phonemic.MainWindow"
+        Title="Phonemic"
+        Width="980" Height="880"
+        MinWidth="720" MinHeight="520"
+        WindowStartupLocation="CenterScreen"
+        Background="{StaticResource BgBrush}"
+        FontFamily="Inter"
+        Icon="avares://Phonemic/Assets/phonemic.ico">
+
+    <Grid RowDefinitions="Auto,*">
+        <!-- Header -->
+        <Border Grid.Row="0" Padding="20,14" BorderBrush="{StaticResource LineBrush}" BorderThickness="0,0,0,1">
+            <Grid ColumnDefinitions="Auto,*,Auto" VerticalAlignment="Center">
+                <StackPanel Grid.Column="0" Orientation="Horizontal" Spacing="12" VerticalAlignment="Center">
+                    <Border Width="36" Height="36" CornerRadius="10" ClipToBounds="True"
+                            Background="{StaticResource SurfaceBrush}">
+                        <Image Source="avares://Phonemic/Assets/phonemic.png" Stretch="UniformToFill" />
+                    </Border>
+                    <TextBlock Text="Phonemic" FontSize="{StaticResource TextTitle}" FontWeight="Bold"
+                               VerticalAlignment="Center" />
+                </StackPanel>
+
+                <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="10" VerticalAlignment="Center">
+                    <Border Classes="pill" Height="34">
+                        <StackPanel Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+                            <Ellipse x:Name="StatusDot" Width="8" Height="8" Fill="{StaticResource DimBrush}"
+                                     VerticalAlignment="Center" />
+                            <TextBlock x:Name="StatusText" Text="Stopped" FontSize="{StaticResource TextSmall}"
+                                       FontWeight="SemiBold" Foreground="{StaticResource MutedBrush}"
+                                       VerticalAlignment="Center" />
+                        </StackPanel>
+                    </Border>
+                    <Button x:Name="ToggleButton" Classes="primary" Width="140" Content="Start server"
+                            Click="OnToggleServer" />
+                    <Button x:Name="SettingsButton" Classes="subtle" Width="40" Height="34"
+                            Content="&#xE713;" FontFamily="Segoe Fluent Icons" FontSize="16"
+                            Click="OnOpenSettings" ToolTip.Tip="Settings"
+                            AutomationProperties.Name="Settings" />
+                </StackPanel>
+            </Grid>
+        </Border>
+
+        <!-- Body -->
+        <Grid Grid.Row="1" Margin="20,16,20,20" ColumnDefinitions="420,16,*">
+            <!-- The card column has a natural height: scroll it when the window is short
+                 rather than letting the panels be cut off. -->
+            <ScrollViewer Grid.Column="0"
+                          VerticalScrollBarVisibility="Auto"
+                          HorizontalScrollBarVisibility="Disabled">
+                <StackPanel Spacing="12">
+                    <!-- Primary task: connect the phone -->
+                    <Border Classes="panel">
+                        <Grid RowDefinitions="Auto,10,150,10,Auto">
+                            <StackPanel Grid.Row="0" Spacing="2">
+                                <TextBlock Classes="title" Text="Connect your phone" />
+                                <TextBlock x:Name="ConnectHint" Classes="muted" TextWrapping="Wrap"
+                                           Text="Start the server, then scan the code." />
+                            </StackPanel>
+
+                            <Grid Grid.Row="2" Width="150" Height="150" HorizontalAlignment="Center">
+                                <Border x:Name="QrFrame" Background="White" CornerRadius="8" Padding="8"
+                                        IsVisible="False">
+                                    <Image x:Name="QrImage" Stretch="Uniform"
+                                           RenderOptions.BitmapInterpolationMode="None" />
+                                </Border>
+                                <Border x:Name="QrEmpty" CornerRadius="8" BorderThickness="1"
+                                        BorderBrush="{StaticResource LineBrush}">
+                                    <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center" Spacing="10">
+                                        <TextBlock Classes="dim" Text="No pairing code" HorizontalAlignment="Center" />
+                                        <Button x:Name="QrStartButton" Classes="subtle" Content="Start server"
+                                                Click="OnToggleServer" />
+                                    </StackPanel>
+                                </Border>
+                            </Grid>
+
+                            <StackPanel Grid.Row="4" Spacing="8">
+                                <ComboBox x:Name="UrlCombo" PlaceholderText="No server running"
+                                          SelectionChanged="OnUrlChanged" AutomationProperties.Name="Phone address" />
+                                <Grid ColumnDefinitions="*,8,*">
+                                    <Button x:Name="CopyButton" Grid.Column="0" Content="Copy link"
+                                            Click="OnCopyLink" HorizontalAlignment="Stretch" IsEnabled="False" />
+                                    <Button x:Name="PreviewButton" Grid.Column="2" Content="Open preview"
+                                            Click="OnOpenPreview" HorizontalAlignment="Stretch" IsEnabled="False" />
+                                </Grid>
+                                <TextBlock x:Name="ConnectNote" Classes="dim" TextWrapping="Wrap"
+                                           Text="Accept the certificate warning once on the phone." />
+                            </StackPanel>
+                        </Grid>
+                    </Border>
+
+                    <!-- Recording -->
+                    <Border Classes="panel" Padding="16,14">
+                        <StackPanel Spacing="7">
+                            <StackPanel Orientation="Horizontal" Spacing="8" HorizontalAlignment="Center">
+                                <Ellipse x:Name="RecDot" Width="7" Height="7" Fill="{StaticResource DimBrush}"
+                                         VerticalAlignment="Center" />
+                                <TextBlock Classes="title" Text="Call recording" VerticalAlignment="Center" />
+                                <TextBlock x:Name="RecStateText" Classes="dim" Text="idle"
+                                           VerticalAlignment="Center" />
+                            </StackPanel>
+
+                            <TextBlock x:Name="RecElapsed" Classes="readout" Text="00:00"
+                                       HorizontalAlignment="Center" />
+
+                            <Button x:Name="RecordButton" Classes="primary" Content="Start recording" Height="38"
+                                    HorizontalAlignment="Stretch" Click="OnToggleRecording" IsEnabled="False" />
+
+                            <Grid ColumnDefinitions="Auto,10,*,10,Auto">
+                                <TextBlock Classes="label" Text="Buffer" VerticalAlignment="Center" />
+                                <controls:LevelMeter x:Name="BufferMeter" Grid.Column="2" Height="8"
+                                                     VerticalAlignment="Center"
+                                                     Track="{StaticResource MeterTrackBrush}"
+                                                     Fill="{StaticResource AccentBrush}" />
+                                <TextBlock x:Name="BufferText" Grid.Column="4" Classes="dim" FontFamily="Consolas"
+                                           Text="0:00 / 10:00" VerticalAlignment="Center" />
+                            </Grid>
+
+                            <Grid ColumnDefinitions="Auto,8,64,8,120,*">
+                                <TextBlock Classes="label" Text="Last" VerticalAlignment="Center" />
+                                <TextBox x:Name="ClipAmount" Grid.Column="2" MaxLength="4" Text="30"
+                                         AutomationProperties.Name="Clip length" />
+                                <StackPanel Grid.Column="4" Orientation="Horizontal" Spacing="6"
+                                            VerticalAlignment="Center">
+                                    <Button x:Name="ClipUnitSeconds" Classes="small" Content="sec"
+                                            Click="OnClipUnit"
+                                            AutomationProperties.Name="Clip length in seconds" />
+                                    <Button x:Name="ClipUnitMinutes" Classes="small" Content="min"
+                                            Click="OnClipUnit"
+                                            AutomationProperties.Name="Clip length in minutes" />
+                                </StackPanel>
+                            </Grid>
+
+                            <Grid ColumnDefinitions="*,8,*">
+                                <Button x:Name="ReplayButton" Grid.Column="0" Content="Replay" Click="OnReplay"
+                                        HorizontalAlignment="Stretch" IsEnabled="False" />
+                                <Button x:Name="ClipButton" Grid.Column="2" Content="Save clip" Click="OnSaveClip"
+                                        HorizontalAlignment="Stretch" IsEnabled="False" />
+                            </Grid>
+
+                            <StackPanel Orientation="Horizontal" Spacing="6" HorizontalAlignment="Center">
+                                <Button Classes="small" Content="15s" Tag="15" Click="OnPreset" />
+                                <Button Classes="small" Content="30s" Tag="30" Click="OnPreset" />
+                                <Button Classes="small" Content="1m" Tag="60" Click="OnPreset" />
+                            </StackPanel>
+
+                            <Grid ColumnDefinitions="*,6,*,6,*">
+                                <Button x:Name="RecordingsButton" Grid.Column="0" Classes="small" Content="Recordings"
+                                        Click="OnOpenRecordings" HorizontalAlignment="Stretch" />
+                                <Button x:Name="ClipsButton" Grid.Column="2" Classes="small" Content="Clips"
+                                        Click="OnOpenClips" HorizontalAlignment="Stretch" />
+                                <Button x:Name="LatestButton" Grid.Column="4" Classes="small" Content="Latest"
+                                        Click="OnShowLatest" HorizontalAlignment="Stretch" IsEnabled="False" />
+                            </Grid>
+
+                            <TextBlock x:Name="RecStatus" Classes="dim" TextAlignment="Center"
+                                       HorizontalAlignment="Center" TextWrapping="Wrap" Text="Server is stopped." />
+                        </StackPanel>
+                    </Border>
+                </StackPanel>
+            </ScrollViewer>
+
+            <!-- Secondary information -->
+            <Grid Grid.Column="2" RowDefinitions="Auto,12,Auto,12,Auto,12,*">
+                <Border Grid.Row="0" Classes="panel" Padding="16,12">
+                    <WrapPanel Orientation="Horizontal">
+                        <StackPanel Orientation="Horizontal" Spacing="6" Margin="0,0,20,0">
+                            <TextBlock Classes="label" Text="Clients" VerticalAlignment="Center" />
+                            <TextBlock x:Name="ClientsText" Text="0" FontWeight="SemiBold" VerticalAlignment="Center" />
+                        </StackPanel>
+                        <StackPanel Orientation="Horizontal" Spacing="6" Margin="0,0,20,0">
+                            <TextBlock Classes="label" Text="Sample rate" VerticalAlignment="Center" />
+                            <TextBlock x:Name="RateText" Classes="dim" Text="—" VerticalAlignment="Center" />
+                        </StackPanel>
+                        <StackPanel Orientation="Horizontal" Spacing="6" Margin="0,0,20,0">
+                            <TextBlock Classes="label" Text="Output" VerticalAlignment="Center" />
+                            <TextBlock x:Name="DeviceText" Classes="dim" Text="—" MaxWidth="180"
+                                       TextTrimming="CharacterEllipsis" VerticalAlignment="Center" />
+                        </StackPanel>
+                        <StackPanel Orientation="Horizontal" Spacing="6" Margin="0,0,20,0">
+                            <TextBlock Classes="label" Text="Dropped" VerticalAlignment="Center" />
+                            <TextBlock x:Name="DroppedText" Classes="dim" Text="—" VerticalAlignment="Center" />
+                        </StackPanel>
+                        <StackPanel Orientation="Horizontal" Spacing="6">
+                            <TextBlock Classes="label" Text="Uptime" VerticalAlignment="Center" />
+                            <TextBlock x:Name="UptimeText" Classes="dim" Text="—" VerticalAlignment="Center" />
+                        </StackPanel>
+                    </WrapPanel>
+                </Border>
+
+                <Border Grid.Row="2" Classes="panel">
+                    <Grid ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto">
+                        <StackPanel Grid.Row="0" Grid.Column="0" Spacing="2">
+                            <TextBlock Classes="title" Text="Playback level" />
+                            <TextBlock x:Name="LevelHint" Classes="muted" Text="No phone connected" />
+                        </StackPanel>
+                        <TextBlock x:Name="LevelDb" Grid.Row="0" Grid.Column="1" Text="–∞ dB"
+                                   FontFamily="Consolas" FontSize="{StaticResource TextSmall}"
+                                   Foreground="{StaticResource MutedBrush}" VerticalAlignment="Center" />
+                        <controls:LevelMeter x:Name="Level" Grid.Row="1" Grid.ColumnSpan="2" Height="10"
+                                             Margin="0,12,0,0" Track="{StaticResource MeterTrackBrush}"
+                                             Fill="{StaticResource AccentBrush}" />
+                    </Grid>
+                </Border>
+
+                <Border Grid.Row="4" Classes="panel">
+                    <Grid RowDefinitions="Auto,8,Auto,8,*" ColumnDefinitions="*,Auto">
+                        <TextBlock Grid.Row="0" Classes="title" Text="Camera" VerticalAlignment="Center" />
+                        <TextBlock x:Name="CameraState" Grid.Row="0" Grid.Column="1" Classes="dim"
+                                   Text="Unavailable" VerticalAlignment="Center" />
+                        <TextBlock x:Name="CameraInfo" Grid.Row="2" Grid.ColumnSpan="2" Classes="muted"
+                                   TextWrapping="Wrap" Text="Rear lens only. Enable camera mode on the phone." />
+                        <Grid x:Name="CameraPreviewHost" Grid.Row="4" Grid.ColumnSpan="2">
+                            <Grid x:Name="CameraPreviewFrame" Width="300" Height="170"
+                                  HorizontalAlignment="Center" VerticalAlignment="Center" ClipToBounds="True">
+                                <Image x:Name="CameraPreview" Stretch="Uniform" />
+                                <Border x:Name="CameraPreviewEmpty" Background="{StaticResource SurfaceAltBrush}">
+                                    <TextBlock Classes="dim" Text="Camera is off on the phone"
+                                               HorizontalAlignment="Center" VerticalAlignment="Center"
+                                               TextWrapping="Wrap" TextAlignment="Center" Margin="16" />
+                                </Border>
+                            </Grid>
+                        </Grid>
+                    </Grid>
+                </Border>
+
+                <Border Grid.Row="6" Classes="panel">
+                    <Grid RowDefinitions="Auto,*">
+                        <Grid Grid.Row="0" ColumnDefinitions="*,Auto" Margin="0,0,0,10">
+                            <TextBlock Classes="title" Text="Activity" VerticalAlignment="Center" />
+                            <Button Grid.Column="1" Classes="subtle small" Content="Clear" Click="OnClearLog" />
+                        </Grid>
+                        <ListBox x:Name="LogList" Grid.Row="1" Background="Transparent" BorderThickness="0"
+                                 ScrollViewer.VerticalScrollBarVisibility="Auto"
+                                 ScrollViewer.HorizontalScrollBarVisibility="Disabled">
+                            <ListBox.ItemTemplate>
+                                <DataTemplate x:CompileBindings="False">
+                                    <Grid ColumnDefinitions="Auto,8,*" Margin="0,0,0,2">
+                                        <TextBlock Text="{Binding Time}" FontFamily="Consolas"
+                                                   FontSize="{StaticResource TextSmall}"
+                                                   Foreground="{Binding TimeBrush}" />
+                                        <TextBlock Grid.Column="2" Text="{Binding Text}"
+                                                   FontFamily="Consolas" FontSize="{StaticResource TextSmall}"
+                                                   Foreground="{Binding Brush}" TextWrapping="Wrap" />
+                                    </Grid>
+                                </DataTemplate>
+                            </ListBox.ItemTemplate>
+                        </ListBox>
+                    </Grid>
+                </Border>
+            </Grid>
+        </Grid>
+    </Grid>
+</Window>

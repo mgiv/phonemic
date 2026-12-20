@@ -1,0 +1,25 @@
+<Application xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             x:Class="Phonemic.App"
+             RequestedThemeVariant="Dark">
+
+    <Application.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries>
+                <ResourceInclude Source="avares://Phonemic/Theme/Tokens.axaml" />
+            </ResourceDictionary.MergedDictionaries>
+            <Color x:Key="SystemAccentColor">#3DDC97</Color>
+            <Color x:Key="SystemAccentColorLight1">#56E7AB</Color>
+            <Color x:Key="SystemAccentColorLight2">#7DEDBD</Color>
+            <Color x:Key="SystemAccentColorLight3">#A2F3D2</Color>
+            <Color x:Key="SystemAccentColorDark1">#2BC487</Color>
+            <Color x:Key="SystemAccentColorDark2">#219D6C</Color>
+            <Color x:Key="SystemAccentColorDark3">#197652</Color>
+        </ResourceDictionary>
+    </Application.Resources>
+
+    <Application.Styles>
+        <FluentTheme />
+        <StyleInclude Source="avares://Phonemic/Theme/Styles.axaml" />
+    </Application.Styles>
+</Application>
